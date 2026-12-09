@@ -1,6 +1,7 @@
 import { Marcellus, Manrope, Cormorant } from "next/font/google";
 import FragranceWall from "./FragranceWall";
 import { getProducts } from "@/lib/dataStore";
+import { shopProducts } from "@/lib/catalogue";
 
 // The wall's type: a carved-stone serif for names, a clean sans for everything else, an italic for accents.
 const marcellus = Marcellus({ subsets: ["latin"], weight: "400", variable: "--font-wall-serif" });
@@ -20,7 +21,7 @@ export const metadata = {
 };
 
 export default async function FragrancesPage() {
-  const products = await getProducts();
+  const products = shopProducts(await getProducts());
   return (
     <main className={`${marcellus.variable} ${manrope.variable} ${cormorant.variable}`}>
       <FragranceWall products={products} />

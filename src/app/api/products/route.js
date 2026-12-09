@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getProducts, createProduct } from "@/lib/dataStore";
 import { isAdminAuthed } from "@/lib/auth";
+import { shopProducts } from "@/lib/catalogue";
 
 export const runtime = "nodejs";
 
@@ -14,7 +15,8 @@ function slugify(str) {
 }
 
 export async function GET() {
-  const products = await getProducts();
+  // the shop's view of the products, with its own photography (see lib/catalogue.js)
+  const products = shopProducts(await getProducts());
   return NextResponse.json(products);
 }
 

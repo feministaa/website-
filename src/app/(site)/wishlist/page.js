@@ -1,5 +1,6 @@
 import WishlistClient from "./WishlistClient";
 import { getProducts } from "@/lib/dataStore";
+import { shopProducts } from "@/lib/catalogue";
 
 export const metadata = {
   title: "Your Wishlist — Feminista",
@@ -8,6 +9,6 @@ export const metadata = {
 };
 
 export default async function WishlistPage() {
-  const products = await getProducts();
+  const products = shopProducts(await getProducts());
   return <WishlistClient products={products} />;
 }

@@ -13,6 +13,7 @@ import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/context/ToastContext";
 import { useRouter } from "next/navigation";
 import { NICHE_PRODUCTS } from "../wallConfig";
+import { IN_HAND } from "@/lib/catalogue";
 
 // One picture per tier of notes; products without a set here show the description alone.
 const NOTE_IMAGES = {
@@ -25,13 +26,7 @@ const NOTE_IMAGES = {
 const noStop = (t) => (t ? t.replace(/\.\s*$/, "") : t);
 
 // Phones only: a full-width portrait between the purchase panel and the longer story below it, so the two
-// sets of folds do not run into one another. Each is the gallery's photograph of the bottle in a hand.
-const STORE = "https://euiwydvmsejvaxodlaam.supabase.co/storage/v1/object/public/product-images";
-const INTERLUDE = {
-  locken: `${STORE}/chatgpt-image-sep-28-2026-07-45-55-am-1790662274028.png`,
-  vers: `${STORE}/chatgpt-image-sep-28-2026-07-48-58-am-1790661607245.png`,
-  fresca: `${STORE}/chatgpt-image-sep-28-2026-07-52-06-am-1790662588243.png`,
-};
+// sets of folds do not run into one another. Each is the photograph of the bottle in a hand (lib/catalogue).
 
 // When each fragrance is at its best: the season, the hour and the moment it was composed for.
 const WHEN_TO_WEAR = {
@@ -426,7 +421,7 @@ export default function PDPClient({ product }) {
 
       <figure className={styles.interlude}>
         <Image
-          src={INTERLUDE[product.slug] || product.cardImage || product.images?.[0]}
+          src={IN_HAND[product.slug] || product.cardImage || product.images?.[0]}
           alt={`${product.name} held in the hand`}
           fill
           sizes="100vw"
