@@ -1,11 +1,11 @@
 // The shop's product photography (the SKU Catalogue shoot, December 2026), kept with the site rather than in
 // the database so the live site, which reads the same database, is untouched until this ships.
-// The first image is the card and the head of the gallery. Only the shop applies this (see shopProducts);
+// The first image is the card and the head of the gallery; the spray at the neck sits fourth, as Fresca's does. Only the shop applies this (see shopProducts);
 // the admin reads and saves the database as it is.
 const SKU = "/images/products/sku";
 const CATALOGUE = {
-  locken: [7, 8, 1, 5, 2, 4].map((n) => `${SKU}/locken-${n}.webp`),
-  vers: [5, 8, 7, 3, 4].map((n) => `${SKU}/vers-${n}.webp`),
+  locken: [7, 1, 5, 8, 2, 4].map((n) => `${SKU}/locken-${n}.webp`),
+  vers: [5, 7, 3, 8, 4].map((n) => `${SKU}/vers-${n}.webp`),
   fresca: [6, 1, 2, 4, 3].map((n) => `${SKU}/fresca-${n}.webp`),
 };
 

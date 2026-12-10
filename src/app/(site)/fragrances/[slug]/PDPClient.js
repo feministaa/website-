@@ -12,7 +12,6 @@ import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/context/ToastContext";
 import { useRouter } from "next/navigation";
-import { NICHE_PRODUCTS } from "../wallConfig";
 import { IN_HAND } from "@/lib/catalogue";
 
 // One picture per tier of notes; products without a set here show the description alone.
@@ -80,8 +79,6 @@ export default function PDPClient({ product }) {
   const router = useRouter();
   const wished = isWishlisted(product.id);
   const size = product.sizes[sizeIdx];
-  // Back to the fragrance wall, opened on this product's own niche when it has one.
-  const niche = NICHE_PRODUCTS.findIndex((n) => n.slug === product.slug);
   // Collapsible details beside the purchase controls; a section without content is left out.
   const noteRows = [
     ["Top", product.notes?.top],
@@ -240,7 +237,8 @@ export default function PDPClient({ product }) {
     },
     { title: "Ingredients", body: product.ingredients && <p className={styles.describeSmall}>{product.ingredients}</p> },
   ].filter((item) => item.body);
-  const wallHref = niche >= 0 ? `/fragrances#${String(niche + 1).padStart(2, "0")}` : "/fragrances";
+  // Back goes to the wall itself, not into a niche.
+  const wallHref = "/fragrances";
 
   function handleAddToCart() {
     addToCart(product, size, qty);

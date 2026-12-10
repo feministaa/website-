@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/context/ToastContext";
 import { formatINR } from "@/lib/format";
@@ -83,6 +84,22 @@ function fusionAim(i) {
   return `translate(${tx}px,${ty}px) scale(${k})`;
 }
 
+// The wall's place in the browser history. Opening a niche from the wall adds an entry (#02), so Back closes
+// the niche before it leaves the page; moving between niches only replaces that entry. Next.js keeps its own
+// data in history.state, so ours is added to it rather than written over it.
+function markNiche(i, push) {
+  const url = `${window.location.pathname}#${pad(i + 1)}`;
+  const s = { ...(window.history.state || {}), wallNiche: true };
+  if (push) window.history.pushState(s, "", url);
+  else window.history.replaceState(s, "", url);
+}
+function clearNiche() {
+  if (!window.location.hash) return;
+  const s = { ...(window.history.state || {}) };
+  delete s.wallNiche;
+  window.history.replaceState(s, "", window.location.pathname);
+}
+
 const FUSION_EASE = "cubic-bezier(.62,.03,.18,1)";
 
 const placeStyle = (r) => ({ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
@@ -127,6 +144,14 @@ function SplitName({ name }) {
 
 export default function FragranceWall({ products }) {
   const { addToCart } = useCart();
+  const router = useRouter();
+  // To a product page from an open niche: the niche's history entry becomes the product page, so the
+  // product's Back lands on the wall and the wall's Back on the page before it.
+  const toProduct = (e) => {
+    if (!(window.location.hash && window.history.state?.wallNiche)) return;
+    e.preventDefault();
+    router.replace(e.currentTarget.getAttribute("href"));
+  };
   const { showToast } = useToast();
 
   // One entry per niche, in wall order; the index is shared with the wall and close-up geometry.
@@ -343,9 +368,11 @@ export default function FragranceWall({ products }) {
   };
 
   const enter = useCallback(
-    async (i, instant = false) => {
+    // mode: "push" from a tap on the wall, "replace" for a deep link or a step, "none" when Back/Forward got here
+    async (i, instant = false, mode) => {
       const st = state.current;
       if (st.busy || st.current === i) return;
+      const how = mode || (instant ? "replace" : "push");
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (st.lit !== i) {
         light(i);
@@ -361,7 +388,7 @@ export default function FragranceWall({ products }) {
         st.current = i;
         setCurrent(i);
         setFusionOn(true);
-        window.history.replaceState(null, "", `${window.location.pathname}#${pad(i + 1)}`);
+        if (how !== "none") markNiche(i, how === "push");
         f.landed = false;
         f.again = 0;
         fxAsk(FUSION[i].p);
@@ -413,7 +440,7 @@ export default function FragranceWall({ products }) {
       } catch {}
       st.current = i;
       setCurrent(i);
-      window.history.replaceState(null, "", `${window.location.pathname}#${pad(i + 1)}`);
+      if (how !== "none") markNiche(i, how === "push");
       const m = moves(i);
       if (instant || reduce) {
         wallLayerRef.current.style.opacity = 0;
@@ -442,7 +469,8 @@ export default function FragranceWall({ products }) {
     [light, preload] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
-  const back = useCallback(async () => {
+  // Closes the open niche. fromHistory: the browser already moved off its entry (Back), so the URL is left alone.
+  const closeNiche = useCallback(async (fromHistory = false) => {
     const st = state.current;
     if (st.busy || st.current < 0) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -482,7 +510,7 @@ export default function FragranceWall({ products }) {
       setSheetIndex(-1);
       setFusionOn(false);
       setTiersLit(-1);
-      window.history.replaceState(null, "", window.location.pathname);
+      if (!fromHistory) clearNiche();
       st.busy = false;
       const hovering = wallPlateRef.current?.matches(":hover");
       if (isMobile() || !hovering) {
@@ -517,7 +545,7 @@ export default function FragranceWall({ products }) {
     st.current = -1;
     setCurrent(-1);
     setSheetIndex(-1);
-    window.history.replaceState(null, "", window.location.pathname);
+    if (!fromHistory) clearNiche();
     st.busy = false;
     const hovering = wallPlateRef.current?.matches(":hover");
     if (isMobile() || !hovering) {
@@ -527,6 +555,25 @@ export default function FragranceWall({ products }) {
       light(i);
     }
   }, [light, unlight]);
+
+  // Back to the wall from the page: when the niche has its own history entry, step back through it (the
+  // popstate handler below closes the niche), so the browser's Back then leaves for the page before.
+  const back = useCallback(() => {
+    if (state.current.current >= 0 && window.location.hash && window.history.state?.wallNiche) window.history.back();
+    else closeNiche();
+  }, [closeNiche]);
+
+  // The browser's Back and Forward: Back from an open niche closes it; Forward reopens it.
+  useEffect(() => {
+    async function onPop() {
+      while (state.current.busy) await wait(80);
+      const m = /^#0([1-9])$/.exec(window.location.hash);
+      if (!m && state.current.current >= 0) closeNiche(true);
+      else if (m && state.current.current < 0 && +m[1] <= total) enter(+m[1] - 1, false, "none");
+    }
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [closeNiche, enter, total]);
 
   const step = useCallback(
     async (d) => {
@@ -549,7 +596,7 @@ export default function FragranceWall({ products }) {
         setLit(i);
         setCurrent(i);
         setSheetIndex(i);
-        window.history.replaceState(null, "", `${window.location.pathname}#${pad(i + 1)}`);
+        markNiche(i, false);
         fx.current.landed = true;
         fxAsk(FUSION[i].p);
         await wait(60);
@@ -559,9 +606,9 @@ export default function FragranceWall({ products }) {
         return;
       }
       if (!!FUSION[st.current] !== !!FUSION[i]) {
-        // Between a fusion niche and a close-up: back to the wall, then into the next one.
-        await back();
-        await enter(i);
+        // Between a fusion niche and a close-up: back to the wall, then into the next one, in the same entry.
+        await closeNiche(true);
+        await enter(i, false, "replace");
         return;
       }
       st.busy = true;
@@ -582,14 +629,14 @@ export default function FragranceWall({ products }) {
       setLit(i);
       setCurrent(i);
       setSheetIndex(i);
-      window.history.replaceState(null, "", `${window.location.pathname}#${pad(i + 1)}`);
+      markNiche(i, false);
       detailLayerRef.current.getAnimations().forEach((a) => a.cancel());
       detailLayerRef.current.style.opacity = 1;
       detailLayerRef.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 1 : 560, easing: "ease-out" });
       requestAnimationFrame(() => setSheetShown(true));
       st.busy = false;
     },
-    [preload, total, back, enter] // eslint-disable-line react-hooks/exhaustive-deps
+    [preload, total, closeNiche, enter] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   // Keyboard: Escape returns to the wall, arrows move between fragrances.
@@ -741,14 +788,11 @@ export default function FragranceWall({ products }) {
                   }}
                   onClick={() => enter(i)}
                   tabIndex={current >= 0 ? -1 : 0}
-                  aria-label={`${n.product.name}, N°${pad(i + 1)}. Come closer`}
+                  aria-label={`${n.product.name}. Come closer`}
                 >
                   <span className={styles.tag}>
                     <b>{n.product.name}</b>
-                    <i>
-                      N°{pad(i + 1)}
-                      {size ? ` · ${formatINR(size.price)}` : ""}
-                    </i>
+                    {size && <i>{formatINR(size.price)}</i>}
                   </span>
                 </button>
               );
@@ -771,6 +815,7 @@ export default function FragranceWall({ products }) {
           {sheet && current >= 0 && (
             <Link
               href={`/fragrances/${sheet.product.slug}`}
+              onClick={toProduct}
               className={styles.bottleLink}
               aria-label={`View ${sheet.product.name}`}
               tabIndex={-1}
@@ -789,7 +834,7 @@ export default function FragranceWall({ products }) {
       />
       {/* In a fusion niche the bottle, drawn by the fusion, opens its product page. */}
       {fusionOn && sheet && (
-        <Link href={`/fragrances/${sheet.product.slug}`} className={styles.fxBottle} aria-label={`View ${sheet.product.name}`} tabIndex={-1} />
+        <Link href={`/fragrances/${sheet.product.slug}`} onClick={toProduct} className={styles.fxBottle} aria-label={`View ${sheet.product.name}`} tabIndex={-1} />
       )}
 
       <div ref={shadeRef} className={styles.shade} aria-hidden="true" />
@@ -813,6 +858,7 @@ export default function FragranceWall({ products }) {
 
       {sheet && (
         <Sheet
+          onProduct={toProduct}
           item={sheet}
           index={sheetIndex}
           total={total}
@@ -828,7 +874,7 @@ export default function FragranceWall({ products }) {
   );
 }
 
-function Sheet({ item, index, total, shown, added, tiers, onAdd, onBack, onStep }) {
+function Sheet({ item, index, total, shown, added, tiers, onAdd, onBack, onStep, onProduct }) {
   const { product } = item;
   const size = product.sizes?.[product.sizes.length - 1];
   const isSet = product.family === "set";
@@ -841,7 +887,7 @@ function Sheet({ item, index, total, shown, added, tiers, onAdd, onBack, onStep 
   return (
     <article className={`${styles.sheet} ${shown ? styles.sheetShow : ""}`} aria-label={product.name}>
       <p className={styles.eyebrow}>
-        N°{pad(index + 1)} · {isSet ? "Discovery set" : "Eau de parfum"}
+        {isSet ? "Discovery set" : "Eau de parfum"}
       </p>
       <h2 className={styles.sheetTitle}>
         <SplitName name={product.name} />
@@ -867,7 +913,7 @@ function Sheet({ item, index, total, shown, added, tiers, onAdd, onBack, onStep 
         <button type="button" className={`${styles.add} ${added ? styles.addDone : ""}`} onClick={onAdd} disabled={product.comingSoon}>
           {product.comingSoon ? "Coming soon" : added ? "Added ✓" : "Add to bag →"}
         </button>
-        <Link href={`/fragrances/${product.slug}`} className={styles.more}>
+        <Link href={`/fragrances/${product.slug}`} onClick={onProduct} className={styles.more}>
           View the fragrance →
         </Link>
       </div>
