@@ -4,15 +4,16 @@
 // the admin reads and saves the database as it is.
 const SKU = "/images/products/sku";
 const CATALOGUE = {
-  locken: [7, 1, 5, 2, 4, 6].map((n) => `${SKU}/locken-${n}.webp`),
-  vers: [5, 7, 3, 4, 6].map((n) => `${SKU}/vers-${n}.webp`),
+  locken: [7, 8, 1, 5, 2, 4, 6].map((n) => `${SKU}/locken-${n}.webp`),
+  vers: [5, 8, 7, 3, 4, 6].map((n) => `${SKU}/vers-${n}.webp`),
   fresca: [6, 1, 2, 4, 3].map((n) => `${SKU}/fresca-${n}.webp`),
 };
 
-// The portrait of the bottle in hand, for the phone banner on the product page.
+// The portrait of the bottle in hand, for the phone banner on the product page: for all three the spray at
+// the neck (Locken's and Vers's made to match Fresca's).
 export const IN_HAND = {
-  locken: `${SKU}/locken-6.webp`,
-  vers: `${SKU}/vers-6.webp`,
+  locken: `${SKU}/locken-8.webp`,
+  vers: `${SKU}/vers-8.webp`,
   fresca: `${SKU}/fresca-4.webp`,
 };
 
