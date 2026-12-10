@@ -4,8 +4,8 @@
 // the admin reads and saves the database as it is.
 const SKU = "/images/products/sku";
 const CATALOGUE = {
-  locken: [7, 8, 1, 5, 2, 4, 6].map((n) => `${SKU}/locken-${n}.webp`),
-  vers: [5, 8, 7, 3, 4, 6].map((n) => `${SKU}/vers-${n}.webp`),
+  locken: [7, 8, 1, 5, 2, 4].map((n) => `${SKU}/locken-${n}.webp`),
+  vers: [5, 8, 7, 3, 4].map((n) => `${SKU}/vers-${n}.webp`),
   fresca: [6, 1, 2, 4, 3].map((n) => `${SKU}/fresca-${n}.webp`),
 };
 
