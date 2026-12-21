@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import styles from "./page.module.css";
 import { useCart } from "@/context/CartContext";
 import { formatINR } from "@/lib/format";
+import { lineItem, track } from "@/lib/analytics";
 import ScentBottle from "@/components/ui/ScentBottle";
 import CartThumb from "@/components/ui/CartThumb";
 import AnimateIn from "@/components/ui/AnimateIn";
 
 export default function CheckoutClient({ user }) {
-  const { items, subtotal, clearCart } = useCart();
+  const { items, hydrated, subtotal, clearCart } = useCart();
   const [form, setForm] = useState({
     name: user?.name || "",
     email: user?.email || "",
@@ -22,6 +23,11 @@ export default function CheckoutClient({ user }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [confirmedOrder, setConfirmedOrder] = useState(null);
+
+  useEffect(() => {
+    if (hydrated && items.length) track("begin_checkout", items.map((i) => lineItem(i)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
 
   function update(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -87,6 +93,7 @@ export default function CheckoutClient({ user }) {
             });
             if (!verifyRes.ok) throw new Error("Payment could not be verified. Please contact support.");
             const confirmed = await verifyRes.json();
+            track("purchase", items.map((i) => lineItem(i)), { transaction_id: confirmed.id, shipping: 0 });
             setConfirmedOrder(confirmed);
             clearCart();
           } catch (err) {

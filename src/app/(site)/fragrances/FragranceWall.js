@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { productItem, track } from "@/lib/analytics";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/context/ToastContext";
 import { formatINR } from "@/lib/format";
@@ -705,6 +706,16 @@ export default function FragranceWall({ products }) {
       .animate(frames, { duration: reduce ? 1 : 900, easing: "cubic-bezier(.45,0,.25,1)" })
       .finished.then(() => im.remove());
   }
+
+  useEffect(() => {
+    track("view_item_list", items.map((n) => productItem(n.product)), { item_list_name: "Fragrance wall" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // A niche brought closer, whichever way it was reached.
+  useEffect(() => {
+    if (sheetIndex >= 0) track("select_item", [productItem(items[sheetIndex].product)], { item_list_name: "Fragrance wall" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheetIndex]);
 
   async function handleAdd(e) {
     const item = items[sheetIndex];

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./page.module.css";
@@ -13,6 +13,7 @@ import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/context/ToastContext";
 import { useRouter } from "next/navigation";
 import { IN_HAND } from "@/lib/catalogue";
+import { productItem, track } from "@/lib/analytics";
 
 // One picture per tier of notes; products without a set here show the description alone.
 const NOTE_IMAGES = {
@@ -239,6 +240,10 @@ export default function PDPClient({ product }) {
   ].filter((item) => item.body);
   // Back goes to the wall itself, not into a niche.
   const wallHref = "/fragrances";
+
+  useEffect(() => {
+    track("view_item", [productItem(product)]);
+  }, [product]);
 
   function handleAddToCart() {
     addToCart(product, size, qty);

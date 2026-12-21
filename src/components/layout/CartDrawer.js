@@ -1,13 +1,20 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCart } from "@/context/CartContext";
 import CartThumb from "@/components/ui/CartThumb";
 import { formatINR } from "@/lib/format";
+import { lineItem, track } from "@/lib/analytics";
 
 export default function CartDrawer() {
   const { items, isDrawerOpen, closeDrawer, updateQty, removeFromCart, subtotal } = useCart();
+
+  useEffect(() => {
+    if (isDrawerOpen && items.length) track("view_cart", items.map((i) => lineItem(i)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDrawerOpen]);
 
   return (
     <AnimatePresence>

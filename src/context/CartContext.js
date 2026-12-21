@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { lineItem, productItem, track } from "@/lib/analytics";
 
 const CartContext = createContext(null);
 const STORAGE_KEY = "feminista_cart_v1";
@@ -43,6 +44,7 @@ export function CartProvider({ children }) {
   }, [items, hydrated]);
 
   function addToCart(product, size, qty = 1, options = {}) {
+    track("add_to_cart", [productItem(product, size, qty)]);
     setItems((prev) => {
       const key = lineKey(product.id, size.label);
       const existing = prev.find((i) => lineKey(i.productId, i.size) === key);
@@ -71,11 +73,20 @@ export function CartProvider({ children }) {
     if (!options.silent) setDrawerOpen(true);
   }
 
+  // Reports a change in a line's quantity, up or down.
+  function trackQty(productId, size, qty) {
+    const line = items.find((i) => lineKey(i.productId, i.size) === lineKey(productId, size));
+    const diff = line ? Math.max(qty, 0) - line.qty : 0;
+    if (diff) track(diff > 0 ? "add_to_cart" : "remove_from_cart", [lineItem(line, Math.abs(diff))]);
+  }
+
   function removeFromCart(productId, size) {
+    trackQty(productId, size, 0);
     setItems((prev) => prev.filter((i) => lineKey(i.productId, i.size) !== lineKey(productId, size)));
   }
 
   function updateQty(productId, size, qty) {
+    trackQty(productId, size, qty);
     setItems((prev) => {
       if (qty <= 0) return prev.filter((i) => lineKey(i.productId, i.size) !== lineKey(productId, size));
       return prev.map((i) =>
@@ -93,6 +104,7 @@ export function CartProvider({ children }) {
 
   const value = {
     items,
+    hydrated,
     addToCart,
     removeFromCart,
     updateQty,

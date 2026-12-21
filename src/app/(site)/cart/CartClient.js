@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import styles from "./page.module.css";
 import ScentBottle from "@/components/ui/ScentBottle";
@@ -7,9 +8,15 @@ import CartThumb from "@/components/ui/CartThumb";
 import AnimateIn from "@/components/ui/AnimateIn";
 import { useCart } from "@/context/CartContext";
 import { formatINR } from "@/lib/format";
+import { lineItem, track } from "@/lib/analytics";
 
 export default function CartClient() {
-  const { items, updateQty, removeFromCart, subtotal } = useCart();
+  const { items, hydrated, updateQty, removeFromCart, subtotal } = useCart();
+  // Once per visit to the page, as soon as the saved bag has been read.
+  useEffect(() => {
+    if (hydrated && items.length) track("view_cart", items.map((i) => lineItem(i)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
   const shipping = 0;
   const total = subtotal + shipping;
 

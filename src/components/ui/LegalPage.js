@@ -3,7 +3,7 @@ import styles from "./LegalPage.module.css";
 import { LAST_UPDATED } from "@/data/site";
 
 // Shared layout for policy pages: title block, a side list of sections, and the text.
-export default function LegalPage({ title, intro, sections }) {
+export default function LegalPage({ title, intro, sections, updated = LAST_UPDATED }) {
   return (
     <main className={styles.page}>
       <nav className={styles.crumb} aria-label="Breadcrumb">
@@ -14,7 +14,7 @@ export default function LegalPage({ title, intro, sections }) {
 
       <header className={styles.head}>
         <h1 className={styles.title}>{title}</h1>
-        <p className={styles.updated}>Last updated {LAST_UPDATED}</p>
+        <p className={styles.updated}>Last updated {updated}</p>
         {intro && <p className={styles.intro}>{intro}</p>}
       </header>
 

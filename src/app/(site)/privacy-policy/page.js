@@ -40,6 +40,10 @@ const SECTIONS = [
             <strong>On your device</strong>: your cart and wishlist are saved in your browser so they are still there when
             you return.
           </li>
+          <li>
+            <strong>How the site is used</strong>: pages viewed, products added to the bag, purchases, approximate location
+            and device type, collected with cookies through Google Analytics.
+          </li>
         </ul>
       </>
     ),
@@ -63,6 +67,7 @@ const SECTIONS = [
         <li>To manage your account and show your order history.</li>
         <li>To reply when you contact us.</li>
         <li>To send product news and launches, only if you have subscribed. You can unsubscribe at any time.</li>
+        <li>To understand how the site is used, so we can improve it.</li>
         <li>To keep the site secure and prevent fraud.</li>
       </ul>
     ),
@@ -76,6 +81,7 @@ const SECTIONS = [
         <ul>
           <li>Razorpay, to take payments.</li>
           <li>Our courier partners, to deliver your order.</li>
+          <li>Google, whose Analytics and Tag Manager services measure how the site is used.</li>
           <li>Our hosting and database providers, who store the site and your account data.</li>
         </ul>
         <p>We may also disclose information where the law requires it.</p>
@@ -117,6 +123,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
+      updated="14 December 2026"
       intro="Your privacy matters to us. This policy explains what information Feminista collects when you use this site, how we use it, and the choices you have."
       sections={SECTIONS}
     />
