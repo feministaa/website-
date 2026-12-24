@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { razorpayClient } from "@/lib/razorpay";
+import { CHECKOUT_RULES, checkForm } from "@/lib/validate";
 
 export const runtime = "nodejs";
 
@@ -10,6 +11,10 @@ export async function POST(request) {
   if (!amount || amount <= 0) {
     return NextResponse.json({ error: "Invalid amount." }, { status: 400 });
   }
+
+  // Checked here, before any money moves: once a payment is taken the order must always be saved.
+  const problem = Object.values(checkForm(CHECKOUT_RULES, body.customer))[0];
+  if (problem) return NextResponse.json({ error: problem }, { status: 400 });
 
   const order = await razorpayClient().orders.create({
     amount: Math.round(amount * 100), // paise

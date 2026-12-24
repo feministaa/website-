@@ -4,11 +4,15 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import styles from "../account.module.css";
+import { useForm } from "@/lib/useForm";
+import Field from "@/components/ui/Field";
 import AnimateIn from "@/components/ui/AnimateIn";
 import GoogleSignInButton from "@/components/ui/GoogleSignInButton";
 
+const RULES = { email: "email", password: "password" };
+
 export default function LoginClient() {
-  const [form, setForm] = useState({ email: "", password: "" });
+  const { values: form, field, validate } = useForm({}, RULES);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -19,6 +23,7 @@ export default function LoginClient() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    if (!validate(e.currentTarget)) return;
     setLoading(true);
     try {
       const res = await fetch("/api/account/login", {
@@ -53,29 +58,9 @@ export default function LoginClient() {
         <GoogleSignInButton label="Sign in with Google" next={next} />
         <div className={styles.divider}>Or sign in with email</div>
 
-        <form onSubmit={handleSubmit}>
-          <div className={styles.field}>
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              className={styles.input}
-              required
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-            />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              className={styles.input}
-              required
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-            />
-          </div>
+        <form noValidate onSubmit={handleSubmit}>
+          <Field label="Email" kind="email" {...field("email")} />
+          <Field label="Password" type="password" autoComplete="current-password" {...field("password")} />
           {error && <p className={styles.error}>{error}</p>}
           <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
             {loading ? "Signing In…" : "Sign In"}

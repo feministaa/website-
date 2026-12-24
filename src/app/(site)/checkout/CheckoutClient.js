@@ -6,20 +6,16 @@ import styles from "./page.module.css";
 import { useCart } from "@/context/CartContext";
 import { formatINR } from "@/lib/format";
 import { lineItem, track } from "@/lib/analytics";
+import { CHECKOUT_RULES } from "@/lib/validate";
+import { useForm } from "@/lib/useForm";
+import Field from "@/components/ui/Field";
 import ScentBottle from "@/components/ui/ScentBottle";
 import CartThumb from "@/components/ui/CartThumb";
 import AnimateIn from "@/components/ui/AnimateIn";
 
 export default function CheckoutClient({ user }) {
   const { items, hydrated, subtotal, clearCart } = useCart();
-  const [form, setForm] = useState({
-    name: user?.name || "",
-    email: user?.email || "",
-    phone: user?.phone || "",
-    address: "",
-    city: user?.city || "",
-    pincode: "",
-  });
+  const { values: form, field, validate } = useForm(user || {}, CHECKOUT_RULES);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [confirmedOrder, setConfirmedOrder] = useState(null);
@@ -28,10 +24,6 @@ export default function CheckoutClient({ user }) {
     if (hydrated && items.length) track("begin_checkout", items.map((i) => lineItem(i)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated]);
-
-  function update(field, value) {
-    setForm((f) => ({ ...f, [field]: value }));
-  }
 
   function loadRazorpayScript() {
     return new Promise((resolve, reject) => {
@@ -47,6 +39,7 @@ export default function CheckoutClient({ user }) {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    if (!validate(e.currentTarget)) return;
     setSubmitting(true);
 
     const orderPayload = {
@@ -65,9 +58,12 @@ export default function CheckoutClient({ user }) {
       const createRes = await fetch("/api/payment/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: subtotal }),
+        body: JSON.stringify({ amount: subtotal, customer: form }),
       });
-      if (!createRes.ok) throw new Error("Could not start payment. Please try again.");
+      if (!createRes.ok) {
+        const { error: reason } = await createRes.json().catch(() => ({}));
+        throw new Error(reason || "Could not start payment. Please try again.");
+      }
       const { orderId, amount, currency, keyId } = await createRes.json();
 
       const razorpay = new window.Razorpay({
@@ -161,44 +157,19 @@ export default function CheckoutClient({ user }) {
       </AnimateIn>
 
       <div className={styles.layout}>
-        <AnimateIn as="form" onSubmit={handleSubmit}>
+        <AnimateIn as="form" noValidate onSubmit={handleSubmit}>
           <div className={styles.sectionLabel}>Contact</div>
           <div className={styles.grid2}>
-            <div className={styles.field}>
-              <label htmlFor="name">Full Name</label>
-              <input id="name" className={styles.input} required value={form.name} onChange={(e) => update("name", e.target.value)} />
-            </div>
-            <div className={styles.field}>
-              <label htmlFor="phone">Phone</label>
-              <input id="phone" className={styles.input} required value={form.phone} onChange={(e) => update("phone", e.target.value)} />
-            </div>
+            <Field label="Full Name" kind="name" {...field("name")} />
+            <Field label="Phone" kind="phone" {...field("phone")} />
           </div>
-          <div className={styles.field}>
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              className={styles.input}
-              required
-              value={form.email}
-              onChange={(e) => update("email", e.target.value)}
-            />
-          </div>
+          <Field label="Email" kind="email" {...field("email")} />
 
           <div className={styles.sectionLabel}>Shipping Address</div>
-          <div className={styles.field}>
-            <label htmlFor="address">Address</label>
-            <input id="address" className={styles.input} required value={form.address} onChange={(e) => update("address", e.target.value)} />
-          </div>
+          <Field label="Address" kind="address" {...field("address")} />
           <div className={styles.grid2}>
-            <div className={styles.field}>
-              <label htmlFor="city">City</label>
-              <input id="city" className={styles.input} required value={form.city} onChange={(e) => update("city", e.target.value)} />
-            </div>
-            <div className={styles.field}>
-              <label htmlFor="pincode">Pincode</label>
-              <input id="pincode" className={styles.input} required value={form.pincode} onChange={(e) => update("pincode", e.target.value)} />
-            </div>
+            <Field label="City" kind="city" {...field("city")} />
+            <Field label="Pincode" kind="pincode" {...field("pincode")} />
           </div>
 
           {error && <p style={{ color: "var(--danger)", fontSize: 13, marginBottom: 14 }}>{error}</p>}

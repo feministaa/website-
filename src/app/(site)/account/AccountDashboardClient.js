@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import styles from "./account.module.css";
 import tableStyles from "@/components/admin/AdminTable.module.css";
 import { formatINR, formatDate } from "@/lib/format";
+import { useForm } from "@/lib/useForm";
+import Field from "@/components/ui/Field";
 import AnimateIn from "@/components/ui/AnimateIn";
 
 function badgeClass(status) {
@@ -19,24 +21,34 @@ function badgeClass(status) {
   return `${tableStyles.badge} ${map[status] || ""}`;
 }
 
+const RULES = {
+  name: "name",
+  phone: { type: "phone", required: false },
+  city: { type: "city", required: false },
+};
+
 export default function AccountDashboardClient({ user, orders }) {
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({ name: user.name, phone: user.phone, city: user.city });
+  const { values: form, field, validate, reset } = useForm(user, RULES);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
 
   async function handleSave(e) {
     e.preventDefault();
-    setSaving(true);
     setError("");
+    if (!validate(e.currentTarget)) return;
+    setSaving(true);
     try {
       const res = await fetch("/api/account/me", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error("Could not save changes.");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Could not save changes.");
+      }
       setEditing(false);
       router.refresh();
     } catch (err) {
@@ -68,19 +80,10 @@ export default function AccountDashboardClient({ user, orders }) {
         <AnimateIn className={styles.card}>
           <h2 className={styles.cardTitle}>Your Details</h2>
           {editing ? (
-            <form onSubmit={handleSave}>
-              <div className={styles.field}>
-                <label>Full Name</label>
-                <input className={styles.input} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-              </div>
-              <div className={styles.field}>
-                <label>Phone</label>
-                <input className={styles.input} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-              </div>
-              <div className={styles.field}>
-                <label>City</label>
-                <input className={styles.input} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
-              </div>
+            <form noValidate onSubmit={handleSave}>
+              <Field label="Full Name" kind="name" {...field("name")} />
+              <Field label="Phone" kind="phone" {...field("phone")} />
+              <Field label="City" kind="city" {...field("city")} />
               {error && <p style={{ color: "var(--danger)", fontSize: 13, marginBottom: 12 }}>{error}</p>}
               <div className={styles.actions}>
                 <button type="submit" className="btn btn-primary" disabled={saving}>
@@ -114,7 +117,7 @@ export default function AccountDashboardClient({ user, orders }) {
                 <span>{formatDate(user.joined)}</span>
               </div>
               <div className={styles.actions}>
-                <button className="btn btn-outline" onClick={() => setEditing(true)}>
+                <button className="btn btn-outline" onClick={() => { reset(); setError(""); setEditing(true); }}>
                   Edit Details
                 </button>
               </div>
