@@ -42,7 +42,7 @@ const SECTIONS = [
           </li>
           <li>
             <strong>How the site is used</strong>: pages viewed, products added to the bag, purchases, approximate location
-            and device type, collected with cookies through Google Analytics.
+            and device type, collected with cookies through Google Analytics and the Meta Pixel.
           </li>
         </ul>
       </>
@@ -82,6 +82,7 @@ const SECTIONS = [
           <li>Razorpay, to take payments.</li>
           <li>Our courier partners, to deliver your order.</li>
           <li>Google, whose Analytics and Tag Manager services measure how the site is used.</li>
+          <li>Meta (Facebook and Instagram), whose Pixel measures our advertising and helps show it to the right people.</li>
           <li>Our hosting and database providers, who store the site and your account data.</li>
         </ul>
         <p>We may also disclose information where the law requires it.</p>
@@ -123,7 +124,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="14 December 2026"
+      updated="24 December 2026"
       intro="Your privacy matters to us. This policy explains what information Feminista collects when you use this site, how we use it, and the choices you have."
       sections={SECTIONS}
     />
