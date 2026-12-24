@@ -25,15 +25,24 @@ export function CartProvider({ children }) {
     setHydrated(true);
   }, []);
 
-  // Once per visit, refresh every line's photo from the live product list (the product page's first
-  // image), so saved bags always match what is set in the admin.
+  // Once per visit, refresh every line's photo and price from the live product list, so saved bags always
+  // match what is set in the admin (the server charges the live price).
   useEffect(() => {
     if (!hydrated) return;
     fetch("/api/products")
       .then((res) => res.json())
       .then((products) => {
-        const byId = new Map(products.map((p) => [p.id, p.images?.[0] || p.cardImage || null]));
-        setItems((prev) => prev.map((i) => ({ ...i, image: byId.get(i.productId) || i.image || null })));
+        const byId = new Map(products.map((p) => [p.id, p]));
+        setItems((prev) =>
+          prev.map((i) => {
+            const product = byId.get(i.productId);
+            return {
+              ...i,
+              image: product?.images?.[0] || product?.cardImage || i.image || null,
+              price: product?.sizes?.find((s) => s.label === i.size)?.price ?? i.price,
+            };
+          })
+        );
       })
       .catch(() => {});
   }, [hydrated]);

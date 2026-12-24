@@ -139,6 +139,16 @@ export async function getOrders() {
   return data.map(orderFromRow);
 }
 
+export async function getOrderByRazorpayOrderId(razorpayOrderId) {
+  const { data, error } = await supabaseAdmin()
+    .from("orders")
+    .select("*, order_items(*)")
+    .eq("razorpay_order_id", razorpayOrderId)
+    .limit(1);
+  if (error) throw error;
+  return data.length ? orderFromRow(data[0]) : null;
+}
+
 export async function getOrdersForCustomer(customerId) {
   const { data, error } = await supabaseAdmin()
     .from("orders")

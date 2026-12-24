@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
+import { requireAdmin } from "@/lib/auth";
 import { getProducts } from "@/lib/dataStore";
 import ProductForm from "@/components/admin/ProductForm";
 
 export const metadata = { title: "Edit Product — Feminista Admin" };
 
 export default async function EditProductPage({ params }) {
+  await requireAdmin();
   const { id } = await params;
   const products = await getProducts();
   const product = products.find((p) => p.id === id);

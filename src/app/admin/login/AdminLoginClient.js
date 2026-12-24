@@ -56,7 +56,6 @@ export default function AdminLoginClient() {
             {loading ? "Signing In…" : "Sign In"}
           </button>
         </form>
-        <p className={styles.hint}>Default password: feminista180 (set ADMIN_PASSWORD in .env.local to change it)</p>
       </div>
     </div>
   );

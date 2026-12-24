@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { getOrders } from "@/lib/dataStore";
 import styles from "./page.module.css";
 import OrdersTableClient from "./OrdersTableClient";
@@ -5,6 +6,7 @@ import OrdersTableClient from "./OrdersTableClient";
 export const metadata = { title: "Orders — Feminista Admin" };
 
 export default async function AdminOrdersPage() {
+  await requireAdmin();
   const orders = await getOrders();
 
   return (

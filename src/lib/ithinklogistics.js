@@ -25,12 +25,19 @@ function formatDate(date) {
 const DEFAULT_WEIGHT_KG = 1;
 const DEFAULT_DIMENSIONS_CM = { length: 15, width: 12, height: 10 };
 
+// Checkout saves an address as "<house, street, area>, <city> <pincode>". The street part has commas of its
+// own, so the city and pincode are read from the end.
+export function splitAddress(address) {
+  const text = (address || "").trim();
+  const parts = text.match(/^(.+),\s*([^,]*?)\s+(\d{6})$/s);
+  if (parts) return { line: parts[1].trim(), city: parts[2], pin: parts[3] };
+  return { line: text, city: "", pin: text.match(/\b\d{6}\b/g)?.pop() || "" };
+}
+
 export async function createShipment(order) {
   const { accessToken, secretKey, pickupAddressId } = credentials();
 
-  const [addressLine, ...cityStateParts] = (order.address || "").split(",");
-  const city = order.city || cityStateParts.join(",").trim() || "";
-  const pin = (order.address || "").match(/\b\d{6}\b/)?.[0] || "";
+  const { line, city, pin } = splitAddress(order.address);
 
   const payload = {
     data: {
@@ -41,7 +48,7 @@ export async function createShipment(order) {
           order_date: formatDate(order.date || new Date()),
           total_amount: String(order.total),
           name: order.customerName,
-          add: addressLine || order.address || "",
+          add: line,
           pin,
           city,
           state: "",

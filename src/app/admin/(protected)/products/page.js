@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
 import { getProducts } from "@/lib/dataStore";
 import styles from "./page.module.css";
 import ProductsTableClient from "./ProductsTableClient";
@@ -6,6 +7,7 @@ import ProductsTableClient from "./ProductsTableClient";
 export const metadata = { title: "Products — Feminista Admin" };
 
 export default async function AdminProductsPage() {
+  await requireAdmin();
   const products = await getProducts();
 
   return (

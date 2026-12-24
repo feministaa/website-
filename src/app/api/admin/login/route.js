@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { checkAdminPassword, ADMIN_COOKIE, adminSessionValue } from "@/lib/auth";
+import { checkAdminPassword, ADMIN_COOKIE, ADMIN_SESSION_SECONDS, adminSessionValue } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -14,9 +14,10 @@ export async function POST(request) {
   const store = await cookies();
   store.set(ADMIN_COOKIE, adminSessionValue(), {
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 8,
+    maxAge: ADMIN_SESSION_SECONDS,
   });
 
   return NextResponse.json({ success: true });

@@ -58,7 +58,7 @@ export default function CheckoutClient({ user }) {
       const createRes = await fetch("/api/payment/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: subtotal, customer: form }),
+        body: JSON.stringify({ amount: subtotal, items: orderPayload.items, customer: form }),
       });
       if (!createRes.ok) {
         const { error: reason } = await createRes.json().catch(() => ({}));

@@ -17,6 +17,10 @@ export async function PUT(request, { params }) {
 }
 
 export async function GET(request, { params }) {
+  if (!(await isAdminAuthed())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { id } = await params;
   const orders = await getOrders();
   const order = orders.find((o) => o.id === id);

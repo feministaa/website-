@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { getOrders, getProducts, getUsers } from "@/lib/dataStore";
 import { formatINR, formatDate } from "@/lib/format";
 import StatCard from "@/components/admin/StatCard";
@@ -19,6 +20,7 @@ function badgeClass(status) {
 }
 
 export default async function AdminDashboardPage() {
+  await requireAdmin();
   const [orders, products, users] = await Promise.all([getOrders(), getProducts(), getUsers()]);
 
   const validOrders = orders.filter((o) => o.status !== "cancelled");
