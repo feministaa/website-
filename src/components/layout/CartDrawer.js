@@ -38,7 +38,9 @@ export default function CartDrawer() {
               height: "100%",
               width: 420,
               maxWidth: "92vw",
-              background: "var(--cream)",
+              background: "var(--surface)",
+              color: "var(--ink)",
+              borderLeft: "1px solid var(--line)",
               display: "flex",
               flexDirection: "column",
             }}
